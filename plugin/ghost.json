@@ -1,0 +1,654 @@
+{
+  "schemaVersion": 3,
+  "minCindyVersion": "0.1.166",
+  "id": "futu-opend",
+  "name": "富途 OpenD 第三方客户端",
+  "icon": "assets/icon.png",
+  "description": "第三方/非官方客户端（通过本地 Futu OpenD 网关接入富途 OpenAPI，非富途官方出品）：默认提供只读账户列表、资金、持仓、实时报价、历史 K 线、盘口摆盘、自选股、期权链、当日/历史订单与最大可买试算；通过独立交易解锁密码、默认关闭的交易总开关、默认模拟盘及逐次审批四重隔离按需开启下单、改单与撤单。",
+  "whenToUse": "需要通过本地或局域网 Futu OpenD 网关（第三方/非官方客户端，非富途官方出品）查询富途账户资金、股票/期权持仓、美股/港股/A股实时报价、历史 K 线、盘口摆盘、自选股、期权到期日与期权链、当日/历史订单、最大可买试算，或在用户明确授权开启交易开关后执行模拟盘/实盘下单、改单、撤单时使用。",
+  "version": "1.0.0",
+  "releaseNotes": "1.0.0 首次发布：第三方/非官方富途 OpenD 客户端（纯 JS 跨平台打包，无原生二进制），默认提供 11 个只读行情与账户工具，以及具备四重权限隔离（方法级交易密码隔离、默认关闭交易总开关、默认模拟盘+实盘二次开关、逐次审批与 dry_run 演练）的 3 个交易写工具。",
+  "command": "futu",
+  "entry": "main.js",
+  "launch": "on-demand",
+  "settingsHtml": "settings.html",
+  "readme": {
+    "en": "README.md",
+    "zh-CN": "README.zh-CN.md"
+  },
+  "locales": {
+    "en": "locales/en.json",
+    "zh-CN": "locales/zh-CN.json"
+  },
+  "manual": {
+    "items": [
+      {
+        "dir": "manual/usage",
+        "name": "usage",
+        "description": "第三方声明、OpenD 网关配置、标的代码格式与四重读写权限隔离规范"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "name": "get_acc_list",
+      "description": "只读查询 Futu OpenD 下的交易账户列表（账户 ID、模拟/实盘环境、支持交易市场及账户类型）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "trd_category": {
+            "type": "string",
+            "title": "账户大类",
+            "description": "可选，过滤账户大类：ALL（全部，默认）、SECURITY（证券）、FUTURE（期货）。",
+            "enum": ["ALL", "SECURITY", "FUTURE"]
+          },
+          "need_general_sec_account": {
+            "type": "boolean",
+            "title": "包含综合证券账户",
+            "description": "可选，默认 true。"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "account_funds",
+      "description": "只读查询交易账户资金（总资产、现金、购买力、最大购买力、冻结资金、证券市值与分币种现金明细）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "trd_env": {
+            "type": "string",
+            "title": "交易环境",
+            "description": "可选，SIMULATE（模拟盘）或 REAL（实盘）；省略时使用插件设置页默认环境（默认 SIMULATE）。",
+            "enum": ["SIMULATE", "REAL"]
+          },
+          "trd_market": {
+            "type": "string",
+            "title": "交易市场",
+            "description": "可选，例如 US、HK、CN、HKCC、SG、JP、AU、FUTURES；省略时使用设置页默认市场（默认 US）。",
+            "enum": ["US", "HK", "CN", "HKCC", "SG", "JP", "AU", "FUTURES"]
+          },
+          "acc_id": {
+            "type": "string",
+            "title": "账户 ID",
+            "description": "可选，指定交易账户 ID；省略时使用设置页默认 accId 或自动选择匹配环境的第一个账户。"
+          },
+          "currency": {
+            "type": "string",
+            "title": "币种",
+            "description": "可选，HKD、USD、CNH、JPY、SGD、AUD、CAD 等；仅综合账户切换展示币种时使用。",
+            "enum": ["HKD", "USD", "CNH", "JPY", "SGD", "AUD", "CAD", "MYR", "NZD"]
+          },
+          "refresh_cache": {
+            "type": "boolean",
+            "title": "刷新缓存",
+            "description": "可选，true 表示向服务器刷新最新数据，false 使用 OpenD 缓存（默认 false）。"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "positions",
+      "description": "只读查询交易账户的股票与期权持仓列表（标的代码、名称、持仓数量、可卖数量、成本价、市价、未实现盈亏与盈亏比例）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "trd_env": {
+            "type": "string",
+            "title": "交易环境",
+            "description": "可选，SIMULATE（模拟盘）或 REAL（实盘）；省略时使用设置页默认环境。",
+            "enum": ["SIMULATE", "REAL"]
+          },
+          "trd_market": {
+            "type": "string",
+            "title": "交易市场",
+            "description": "可选，交易市场（US / HK / CN / HKCC / SG / JP / AU / FUTURES）。",
+            "enum": ["US", "HK", "CN", "HKCC", "SG", "JP", "AU", "FUTURES"]
+          },
+          "acc_id": {
+            "type": "string",
+            "title": "账户 ID",
+            "description": "可选，指定交易账户 ID。"
+          },
+          "symbols": {
+            "type": "array",
+            "title": "标的代码过滤",
+            "description": "可选，按标的代码数组过滤（支持 US.AAPL / AAPL.US / HK.00700 / 700.HK 格式）。",
+            "items": {
+              "type": "string"
+            }
+          },
+          "refresh_cache": {
+            "type": "boolean",
+            "title": "刷新缓存",
+            "description": "可选，默认 false。"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quote",
+      "description": "只读批量查询标的的实时/最新市场快照报价（最新价、昨收、开高低、涨跌额/涨跌幅、成交量/成交额、盘前/盘后/夜盘报价及期权隐含波动率/希腊字母等）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "symbols": {
+            "type": "array",
+            "title": "标的代码列表",
+            "description": "必填，标的代码数组，支持富途格式（如 [\"US.AAPL\", \"HK.00700\", \"SH.600519\"]）或通用格式（如 [\"AAPL.US\", \"700.HK\"]），最多 400 个。",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 400
+          }
+        },
+        "required": ["symbols"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "candlesticks",
+      "description": "只读查询单个标的的历史/实时 K 线数据（开高低收、成交量、成交额、换手率、涨跌幅与时间戳）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "标的代码",
+            "description": "必填，标的代码（例如 US.AAPL、AAPL.US、HK.00700、700.HK）。"
+          },
+          "period": {
+            "type": "string",
+            "title": "K 线周期",
+            "description": "可选，默认 day。支持：1m、3m、5m、10m、15m、30m、60m、120m、180m、240m、day、week、month、quarter、year。",
+            "enum": [
+              "1m", "3m", "5m", "10m", "15m", "30m", "60m", "120m", "180m", "240m",
+              "day", "week", "month", "quarter", "year"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "title": "返回条数",
+            "description": "可选，最大返回 K 线条数，范围 1–1000，默认 30。",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "begin_time": {
+            "type": "string",
+            "title": "开始日期/时间",
+            "description": "可选，格式 YYYY-MM-DD（如 2026-10-01）；省略时按周期自动回溯合适区间。"
+          },
+          "end_time": {
+            "type": "string",
+            "title": "结束日期/时间",
+            "description": "可选，格式 YYYY-MM-DD（如 2026-12-08）；省略时默认为当天。"
+          },
+          "adjust_type": {
+            "type": "string",
+            "title": "复权方式",
+            "description": "可选，默认 forward（前复权），可选 none（不复权）或 backward（后复权）。",
+            "enum": ["none", "forward", "backward"]
+          },
+          "extended_time": {
+            "type": "boolean",
+            "title": "包含盘前盘后",
+            "description": "可选，美股分钟线是否包含盘前盘后数据，默认 false。"
+          }
+        },
+        "required": ["symbol"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "order_book",
+      "description": "只读查询单个标的的实时盘口摆盘（买盘 bids 与卖盘 asks 各档价格、挂单量与委托笔数；内部自动按需订阅摆盘权限）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "标的代码",
+            "description": "必填，标的代码（例如 US.AAPL、HK.00700）。"
+          },
+          "num": {
+            "type": "integer",
+            "title": "摆盘档位数",
+            "description": "可选，请求档位数，范围 1–10，默认 10。",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": ["symbol"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "watchlist",
+      "description": "只读查询当前富途账号的自选股分组列表及各分组内的标的列表。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "group_name": {
+            "type": "string",
+            "title": "指定分组名",
+            "description": "可选，指定单个自选股分组名称（如「全部」「美股」「港股」）；省略时返回全部分组及其标的。"
+          },
+          "group_type": {
+            "type": "string",
+            "title": "分组类型",
+            "description": "可选，ALL（全部，默认）、CUSTOM（自定义分组）、SYSTEM（系统分组）。",
+            "enum": ["ALL", "CUSTOM", "SYSTEM"]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "option_chain",
+      "description": "只读查询正股的期权到期日列表以及指定日期范围内的期权链合约（支持筛选 Call/Put、价内/价外与行权价区间）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "正股代码",
+            "description": "必填，正股标的代码（例如 US.AAPL、US.TSLA、HK.00700）。"
+          },
+          "begin_time": {
+            "type": "string",
+            "title": "到期起始日",
+            "description": "可选，格式 YYYY-MM-DD；省略且 only_expiration_dates 为 false 时自动选用最近到期日。"
+          },
+          "end_time": {
+            "type": "string",
+            "title": "到期结束日",
+            "description": "可选，格式 YYYY-MM-DD（富途接口单次跨度建议不超过 30 天）。"
+          },
+          "option_type": {
+            "type": "string",
+            "title": "期权方向",
+            "description": "可选，ALL（全部，默认）、CALL（认购）、PUT（认沽）。",
+            "enum": ["ALL", "CALL", "PUT"]
+          },
+          "condition": {
+            "type": "string",
+            "title": "价内价外筛选",
+            "description": "可选，ALL（全部，默认）、ITM（价内）、OTM（价外）。",
+            "enum": ["ALL", "ITM", "OTM"]
+          },
+          "only_expiration_dates": {
+            "type": "boolean",
+            "title": "仅返回到期日列表",
+            "description": "可选，设为 true 时仅返回所有可用到期日，不拉取具体期权链合约。"
+          }
+        },
+        "required": ["symbol"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "today_orders",
+      "description": "只读查询当日交易订单列表，支持按环境、市场、标的或订单状态过滤。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "trd_env": {
+            "type": "string",
+            "title": "交易环境",
+            "description": "可选，SIMULATE（模拟盘）或 REAL（实盘）。",
+            "enum": ["SIMULATE", "REAL"]
+          },
+          "trd_market": {
+            "type": "string",
+            "title": "交易市场",
+            "description": "可选，交易市场（US / HK / CN / HKCC / SG / JP / AU / FUTURES）。",
+            "enum": ["US", "HK", "CN", "HKCC", "SG", "JP", "AU", "FUTURES"]
+          },
+          "acc_id": {
+            "type": "string",
+            "title": "账户 ID",
+            "description": "可选，指定交易账户 ID。"
+          },
+          "symbols": {
+            "type": "array",
+            "title": "标的代码过滤",
+            "description": "可选，标的代码数组过滤。",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "array",
+            "title": "订单状态过滤",
+            "description": "可选，订单状态数组（例如 [\"SUBMITTED\", \"FILLED_PART\", \"FILLED_ALL\", \"CANCELLED_ALL\"]）。",
+            "items": {
+              "type": "string"
+            }
+          },
+          "refresh_cache": {
+            "type": "boolean",
+            "title": "刷新缓存",
+            "description": "可选，默认 false。"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "history_orders",
+      "description": "只读查询历史交易订单列表，支持按标的、状态与起止时间过滤。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "trd_env": {
+            "type": "string",
+            "title": "交易环境",
+            "description": "可选，SIMULATE（模拟盘）或 REAL（实盘）。",
+            "enum": ["SIMULATE", "REAL"]
+          },
+          "trd_market": {
+            "type": "string",
+            "title": "交易市场",
+            "description": "可选，交易市场（US / HK / CN / HKCC / SG / JP / AU / FUTURES）。",
+            "enum": ["US", "HK", "CN", "HKCC", "SG", "JP", "AU", "FUTURES"]
+          },
+          "acc_id": {
+            "type": "string",
+            "title": "账户 ID",
+            "description": "可选，指定交易账户 ID。"
+          },
+          "symbols": {
+            "type": "array",
+            "title": "标的代码过滤",
+            "description": "可选，标的代码数组过滤。",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "array",
+            "title": "订单状态过滤",
+            "description": "可选，订单状态数组。",
+            "items": {
+              "type": "string"
+            }
+          },
+          "begin_time": {
+            "type": "string",
+            "title": "起始时间",
+            "description": "可选，格式 YYYY-MM-DD 或 YYYY-MM-DD HH:MM:SS。"
+          },
+          "end_time": {
+            "type": "string",
+            "title": "结束时间",
+            "description": "可选，格式 YYYY-MM-DD 或 YYYY-MM-DD HH:MM:SS。"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "max_trd_qtys",
+      "description": "只读试算指定标的的最大可买/可卖数量（现金最大可买、融资最大可买、最大可卖、最大可卖空与平仓数量），可用于下单前资金与仓位校验。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "标的代码",
+            "description": "必填，标的代码（例如 US.AAPL、HK.00700）。"
+          },
+          "order_type": {
+            "type": "string",
+            "title": "订单类型",
+            "description": "必填，例如 NORMAL（限价单）、MARKET（市价单）、ABSOLUTE_LIMIT、AUCTION、AUCTION_LIMIT、SPECIAL_LIMIT。",
+            "enum": ["NORMAL", "MARKET", "ABSOLUTE_LIMIT", "AUCTION", "AUCTION_LIMIT", "SPECIAL_LIMIT"]
+          },
+          "price": {
+            "type": "number",
+            "title": "委托价格",
+            "description": "必填，试算价格（正数；市价单可传参考价）。"
+          },
+          "trd_env": {
+            "type": "string",
+            "title": "交易环境",
+            "description": "可选，SIMULATE（模拟盘）或 REAL（实盘）。",
+            "enum": ["SIMULATE", "REAL"]
+          },
+          "trd_market": {
+            "type": "string",
+            "title": "交易市场",
+            "description": "可选，交易市场。",
+            "enum": ["US", "HK", "CN", "HKCC", "SG", "JP", "AU", "FUTURES"]
+          },
+          "acc_id": {
+            "type": "string",
+            "title": "账户 ID",
+            "description": "可选，指定交易账户 ID。"
+          },
+          "order_id": {
+            "type": "string",
+            "title": "原订单号",
+            "description": "可选，改单试算时传入原订单 ID。"
+          },
+          "adjust_price": {
+            "type": "boolean",
+            "title": "自动调整价位",
+            "description": "可选，默认 false。"
+          }
+        },
+        "required": ["symbol", "order_type", "price"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "place_order",
+      "approval": "each-call",
+      "description": "【交易写操作・四重隔离】通过本地 Futu OpenD 提交交易订单。默认 SIMULATE 模拟盘；实盘须显式传 trd_env=\"REAL\" 并在设置页勾选允许实盘且配置独立交易解锁密码。调用前必须向用户完整复述交易环境（模拟/实盘）、标的、买卖方向、数量、价格、订单类型并获明确确认，建议先用 dry_run:true 演练校验。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "标的代码",
+            "description": "必填，标的代码（例如 US.AAPL、HK.00700）。"
+          },
+          "side": {
+            "type": "string",
+            "title": "买卖方向",
+            "description": "必填，BUY（买入）、SELL（卖出）、SELL_SHORT（卖空）、BUY_BACK（买回）。",
+            "enum": ["BUY", "SELL", "SELL_SHORT", "BUY_BACK"]
+          },
+          "order_type": {
+            "type": "string",
+            "title": "订单类型",
+            "description": "必填，例如 NORMAL（限价单）、MARKET（市价单）、ABSOLUTE_LIMIT、AUCTION、AUCTION_LIMIT、SPECIAL_LIMIT、STOP、STOP_LIMIT。",
+            "enum": ["NORMAL", "MARKET", "ABSOLUTE_LIMIT", "AUCTION", "AUCTION_LIMIT", "SPECIAL_LIMIT", "STOP", "STOP_LIMIT"]
+          },
+          "qty": {
+            "type": "number",
+            "title": "委托数量",
+            "description": "必填，正数委托股数/张数。"
+          },
+          "price": {
+            "type": "number",
+            "title": "委托价格",
+            "description": "限价单必填（正数）；市价单可省略或传 0。"
+          },
+          "aux_price": {
+            "type": "number",
+            "title": "触发价格",
+            "description": "可选，STOP / STOP_LIMIT 条件单触发价。"
+          },
+          "time_in_force": {
+            "type": "string",
+            "title": "有效期",
+            "description": "可选，默认 DAY（当日有效），可选 GTC（撤单前有效）。",
+            "enum": ["DAY", "GTC"]
+          },
+          "fill_outside_rth": {
+            "type": "boolean",
+            "title": "允许盘前盘后成交",
+            "description": "可选，美股限价单是否允许盘前盘后成交，默认 false。"
+          },
+          "trd_env": {
+            "type": "string",
+            "title": "交易环境",
+            "description": "可选，默认强制为 SIMULATE（模拟盘）；实盘必须显式传入 REAL 且设置页已勾选允许实盘。",
+            "enum": ["SIMULATE", "REAL"]
+          },
+          "trd_market": {
+            "type": "string",
+            "title": "交易市场",
+            "description": "可选，省略时根据标的前缀或设置页默认市场自动推导。",
+            "enum": ["US", "HK", "CN", "HKCC", "SG", "JP", "AU", "FUTURES"]
+          },
+          "acc_id": {
+            "type": "string",
+            "title": "账户 ID",
+            "description": "可选，指定交易账户 ID。"
+          },
+          "remark": {
+            "type": "string",
+            "title": "订单备注",
+            "description": "可选，最多 64 字符。"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "演练模式",
+            "description": "可选，设为 true 时仅校验交易权限与参数并返回订单预览，不向 OpenD 发送真实委托。"
+          }
+        },
+        "required": ["symbol", "side", "order_type", "qty"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "modify_order",
+      "approval": "each-call",
+      "description": "【交易写操作・四重隔离】修改已有未成交订单的价格、数量或触发价。默认 SIMULATE 模拟盘；实盘须显式传 trd_env=\"REAL\" 并在设置页开启允许实盘且配置独立交易解锁密码。调用前必须向用户复述环境、原订单号及修改后参数并取得明确确认。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "订单号",
+            "description": "必填，待修改订单的 orderID。"
+          },
+          "qty": {
+            "type": "number",
+            "title": "修改后数量",
+            "description": "必填，正数委托数量。"
+          },
+          "price": {
+            "type": "number",
+            "title": "修改后价格",
+            "description": "必填，正数委托价格。"
+          },
+          "aux_price": {
+            "type": "number",
+            "title": "修改后触发价",
+            "description": "可选，条件单触发价。"
+          },
+          "trd_env": {
+            "type": "string",
+            "title": "交易环境",
+            "description": "可选，默认强制 SIMULATE（模拟盘）；实盘须显式传 REAL 且设置页允许实盘。",
+            "enum": ["SIMULATE", "REAL"]
+          },
+          "trd_market": {
+            "type": "string",
+            "title": "交易市场",
+            "description": "可选，交易市场。",
+            "enum": ["US", "HK", "CN", "HKCC", "SG", "JP", "AU", "FUTURES"]
+          },
+          "acc_id": {
+            "type": "string",
+            "title": "账户 ID",
+            "description": "可选，指定交易账户 ID。"
+          }
+        },
+        "required": ["order_id", "qty", "price"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cancel_order",
+      "approval": "each-call",
+      "description": "【交易写操作・四重隔离】撤销指定未成交订单。默认 SIMULATE 模拟盘；实盘须显式传 trd_env=\"REAL\" 并在设置页开启允许实盘且配置独立交易解锁密码。调用前必须向用户复述环境与待撤订单号并取得明确确认。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "订单号",
+            "description": "必填，待撤销订单的 orderID。"
+          },
+          "trd_env": {
+            "type": "string",
+            "title": "交易环境",
+            "description": "可选，默认强制 SIMULATE（模拟盘）；实盘须显式传 REAL 且设置页允许实盘。",
+            "enum": ["SIMULATE", "REAL"]
+          },
+          "trd_market": {
+            "type": "string",
+            "title": "交易市场",
+            "description": "可选，交易市场。",
+            "enum": ["US", "HK", "CN", "HKCC", "SG", "JP", "AU", "FUTURES"]
+          },
+          "acc_id": {
+            "type": "string",
+            "title": "账户 ID",
+            "description": "可选，指定交易账户 ID。"
+          }
+        },
+        "required": ["order_id"],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "node": {
+    "entry": "node/worker.cjs",
+    "protocol": "json-rpc-stdio",
+    "lifecycle": "on-demand",
+    "idleTimeoutSeconds": 120,
+    "secretBindings": [
+      {
+        "key": "ws_key",
+        "label": "OpenD WebSocket 密钥（可选）",
+        "methods": [
+          "futu-opend/get_acc_list",
+          "futu-opend/account_funds",
+          "futu-opend/positions",
+          "futu-opend/quote",
+          "futu-opend/candlesticks",
+          "futu-opend/order_book",
+          "futu-opend/watchlist",
+          "futu-opend/option_chain",
+          "futu-opend/today_orders",
+          "futu-opend/history_orders",
+          "futu-opend/max_trd_qtys",
+          "futu-opend/health_check",
+          "futu-opend/place_order",
+          "futu-opend/modify_order",
+          "futu-opend/cancel_order"
+        ],
+        "hint": "可选：仅当本地/局域网 Futu OpenD 配置了 websocket_key 时填写"
+      },
+      {
+        "key": "trade_password",
+        "label": "实盘交易解锁密码（可选・仅写方法）",
+        "methods": [
+          "futu-opend/place_order",
+          "futu-opend/modify_order",
+          "futu-opend/cancel_order"
+        ],
+        "hint": "可选：仅注入下单/改单/撤单方法用于实盘 unlockTrade，绝不注入任何只读查询方法；支持原文或 32 位 MD5"
+      }
+    ]
+  }
+}

@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>富途 OpenD 第三方客户端设置</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-primary, #1f2328);
+    }
+    .notice-box {
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-default, rgba(127, 127, 127, 0.3));
+      background: var(--surface-secondary, rgba(127, 127, 127, 0.08));
+      font-size: 12px;
+      margin-bottom: 14px;
+      color: var(--text-secondary, #57606a);
+    }
+    .section {
+      margin-bottom: 16px;
+    }
+    .section:last-child {
+      margin-bottom: 0;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0 0 8px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-secondary, rgba(127, 127, 127, 0.12));
+      color: var(--text-secondary, #57606a);
+    }
+    .badge.saved {
+      color: var(--color-success, #1a7f37);
+      background: rgba(26, 127, 55, 0.12);
+    }
+    .badge.warn {
+      color: var(--color-warning, #9a6700);
+      background: rgba(154, 103, 0, 0.14);
+    }
+    .desc {
+      margin: 0 0 10px 0;
+      font-size: 12px;
+      color: var(--text-secondary, #57606a);
+    }
+    .warning-box {
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(207, 34, 46, 0.35);
+      background: rgba(207, 34, 46, 0.08);
+      font-size: 12px;
+      margin-bottom: 10px;
+      color: var(--text-primary, #1f2328);
+    }
+    .field {
+      margin-bottom: 10px;
+    }
+    .field-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 8px;
+    }
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary, #1f2328);
+    }
+    .row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    input[type="password"],
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      min-width: 0;
+      padding: 6px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-default, rgba(127, 127, 127, 0.3));
+      background: var(--surface, transparent);
+      color: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent, #2f81f7);
+    }
+    button {
+      padding: 6px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border-default, rgba(127, 127, 127, 0.3));
+      background: var(--surface, transparent);
+      color: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    button.primary {
+      background: var(--accent, #2f81f7);
+      border-color: var(--accent, #2f81f7);
+      color: #fff;
+    }
+    button.danger {
+      color: var(--color-danger, #cf222e);
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0;
+      font-size: 12px;
+    }
+    .checkbox-row input {
+      width: auto;
+      margin: 0;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .status {
+      margin-top: 8px;
+      font-size: 12px;
+      min-height: 18px;
+      color: var(--text-secondary, #57606a);
+      word-break: break-word;
+    }
+    .status.ok {
+      color: var(--color-success, #1a7f37);
+    }
+    .status.err {
+      color: var(--color-danger, #cf222e);
+    }
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border-default, rgba(127, 127, 127, 0.2));
+      margin: 14px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="notice-box">
+    <strong>第三方/非官方客户端声明：</strong>本插件为独立第三方开发，通过您本地或局域网运行的 Futu OpenD 网关接入富途 OpenAPI，<strong>非富途官方出品</strong>，也不收集或向任何第三方服务器转发您的账户凭证。
+  </div>
+
+  <div class="section">
+    <div class="section-title">
+      <span>Futu OpenD 网关连接配置</span>
+      <span class="badge">默认只读</span>
+    </div>
+    <p class="desc">
+      请先在本机或局域网启动 Futu OpenD，并开启 WebSocket 监听端口（默认 <code>127.0.0.1:33333</code>）。
+    </p>
+
+    <div class="field-grid">
+      <div class="field">
+        <div class="field-header"><label for="pref-host">OpenD 主机地址</label></div>
+        <input id="pref-host" type="text" placeholder="127.0.0.1" autocomplete="off">
+      </div>
+      <div class="field">
+        <div class="field-header"><label for="pref-port">WebSocket 端口</label></div>
+        <input id="pref-port" type="number" min="1" max="65535" placeholder="33333">
+      </div>
+    </div>
+
+    <label class="checkbox-row">
+      <input id="pref-enableSsl" type="checkbox">
+      <span>启用 WSS/TLS 加密连接（仅当 OpenD 配置了 SSL 证书时开启）</span>
+    </label>
+
+    <div class="field-grid" style="margin-top:8px">
+      <div class="field">
+        <div class="field-header"><label for="pref-trdEnv">只读查询默认环境</label></div>
+        <select id="pref-trdEnv">
+          <option value="SIMULATE">SIMULATE（模拟盘・推荐默认）</option>
+          <option value="REAL">REAL（实盘・仅影响只读查询）</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-header"><label for="pref-trdMarket">默认交易市场</label></div>
+        <select id="pref-trdMarket">
+          <option value="US">US（美股）</option>
+          <option value="HK">HK（港股）</option>
+          <option value="CN">CN（A股通）</option>
+          <option value="HKCC">HKCC（中华通）</option>
+          <option value="SG">SG（新加坡）</option>
+          <option value="JP">JP（日本）</option>
+          <option value="AU">AU（澳大利亚）</option>
+          <option value="FUTURES">FUTURES（期货）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-header"><label for="pref-accId">默认账户 ID（可选）</label></div>
+      <input id="pref-accId" type="text" placeholder="留空则自动通过 get_acc_list 匹配对应环境的首个账户" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <div class="field-header">
+        <label for="secret-ws_key">OpenD WebSocket 密钥（可选・安全托管）</label>
+        <span id="status-ws_key" class="badge">未配置</span>
+      </div>
+      <div class="row">
+        <input id="secret-ws_key" type="password" placeholder="仅当 OpenD 配置了 websocket_key 时填写" autocomplete="off">
+        <button id="save-ws_key" class="primary" type="button">保存</button>
+        <button id="clear-ws_key" class="danger" type="button">清除</button>
+      </div>
+    </div>
+
+    <div id="secret-msg" class="status"></div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section">
+    <div class="section-title">
+      <span>交易写权限（默认关闭・独立隔离）</span>
+      <span class="badge warn">高风险可选</span>
+    </div>
+    <div class="warning-box">
+      <strong>四重安全护栏：</strong>① 交易写总开关默认关闭；② 下单/改单/撤单默认强制走 <strong>SIMULATE 模拟盘</strong>；③ 实盘（<code>REAL</code>）须额外勾选允许实盘并配置独立交易解锁密码；④ 每次写操作均需宿主逐次确认，且支持 <code>dry_run: true</code> 演练。
+    </div>
+
+    <label class="checkbox-row">
+      <input id="pref-tradingEnabled" type="checkbox">
+      <span><strong>启用交易写操作（下单 / 改单 / 撤单）</strong>（默认关闭）</span>
+    </label>
+
+    <label class="checkbox-row">
+      <input id="pref-allowRealTrading" type="checkbox">
+      <span><strong>允许实盘交易（REAL・高风险）</strong>（默认关闭；不勾选时仅限模拟盘）</span>
+    </label>
+
+    <div class="field" style="margin-top:8px">
+      <div class="field-header">
+        <label for="secret-trade_password">实盘交易解锁密码（可选・仅注入写方法）</label>
+        <span id="status-trade_password" class="badge">未配置</span>
+      </div>
+      <div class="row">
+        <input id="secret-trade_password" type="password" placeholder="支持原文或 32 位 MD5；绝不注入任何只读查询方法" autocomplete="off">
+        <button id="save-trade_password" class="primary" type="button">保存</button>
+        <button id="clear-trade_password" class="danger" type="button">清除</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="save-prefs" class="primary" type="button">保存配置与开关</button>
+      <button id="test-conn" type="button">测试 OpenD 只读连接</button>
+    </div>
+    <div id="pref-msg" class="status"></div>
+  </div>
+
+  <script src="/settings.js"></script>
+</body>
+</html>

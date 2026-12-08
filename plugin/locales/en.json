@@ -1,0 +1,254 @@
+{
+  "name": "Unofficial Futu OpenD Client",
+  "description": "Unofficial third-party Futu OpenD client (not affiliated with Futu): read-only funds, positions, quotes, candlesticks, order book, watchlists, option chains, and orders by default, plus 4-layer isolated simulated/live order writes.",
+  "whenToUse": "Use when querying Futu funds, positions, quotes, candlesticks, order book, watchlists, option chains, or orders via local Futu OpenD (unofficial third-party client), or executing simulated/live orders after explicit user authorization.",
+  "tools": {
+    "get_acc_list": {
+      "description": "Read-only query of trading accounts exposed by Futu OpenD (account ID, simulated/real environment, markets, and account category).",
+      "parameters": {
+        "/properties/trd_category": {
+          "title": "Account Category",
+          "description": "Optional filter: ALL (default), SECURITY, or FUTURE."
+        },
+        "/properties/need_general_sec_account": {
+          "title": "Include Universal Account",
+          "description": "Optional boolean, default true."
+        }
+      }
+    },
+    "account_funds": {
+      "description": "Read-only query of trading account funds (total assets, cash, buying power, market value, and per-currency breakdown).",
+      "parameters": {
+        "/properties/trd_env": {
+          "title": "Trade Environment",
+          "description": "Optional: SIMULATE or REAL. Defaults to plugin setting (SIMULATE)."
+        },
+        "/properties/trd_market": {
+          "title": "Trade Market",
+          "description": "Optional: US, HK, CN, HKCC, SG, JP, AU, or FUTURES."
+        },
+        "/properties/acc_id": {
+          "title": "Account ID",
+          "description": "Optional trading account ID."
+        },
+        "/properties/currency": {
+          "title": "Currency",
+          "description": "Optional display currency for universal accounts (HKD, USD, CNH, etc.)."
+        },
+        "/properties/refresh_cache": {
+          "title": "Refresh Cache",
+          "description": "Optional boolean to bypass OpenD cache (default false)."
+        }
+      }
+    },
+    "positions": {
+      "description": "Read-only query of stock and option positions (symbol, name, quantity, sellable quantity, cost price, market price, and P&L).",
+      "parameters": {
+        "/properties/trd_env": {
+          "title": "Trade Environment",
+          "description": "Optional: SIMULATE or REAL."
+        },
+        "/properties/trd_market": {
+          "title": "Trade Market",
+          "description": "Optional trading market."
+        },
+        "/properties/acc_id": {
+          "title": "Account ID",
+          "description": "Optional trading account ID."
+        },
+        "/properties/symbols": {
+          "title": "Symbols Filter",
+          "description": "Optional list of symbols (US.AAPL, AAPL.US, HK.00700, 700.HK)."
+        },
+        "/properties/refresh_cache": {
+          "title": "Refresh Cache",
+          "description": "Optional boolean, default false."
+        }
+      }
+    },
+    "quote": {
+      "description": "Read-only batch query of security market snapshots (last price, prev close, OHLC, change, volume/turnover, pre/post/overnight quotes, and option IV/Greeks).",
+      "parameters": {
+        "/properties/symbols": {
+          "title": "Symbols",
+          "description": "Required list of security symbols (e.g. [\"US.AAPL\", \"HK.00700\"] or [\"AAPL.US\", \"700.HK\"]), up to 400."
+        }
+      }
+    },
+    "candlesticks": {
+      "description": "Read-only query of historical/latest candlestick (K-line) data for a single security.",
+      "parameters": {
+        "/properties/symbol": {
+          "title": "Symbol",
+          "description": "Required security symbol (e.g. US.AAPL, HK.00700)."
+        },
+        "/properties/period": {
+          "title": "Period",
+          "description": "Optional period, default day. Supports 1m..240m, day, week, month, quarter, year."
+        },
+        "/properties/count": {
+          "title": "Count",
+          "description": "Optional max number of candlesticks (1-1000, default 30)."
+        },
+        "/properties/begin_time": {
+          "title": "Begin Date",
+          "description": "Optional YYYY-MM-DD start date."
+        },
+        "/properties/end_time": {
+          "title": "End Date",
+          "description": "Optional YYYY-MM-DD end date."
+        },
+        "/properties/adjust_type": {
+          "title": "Adjustment",
+          "description": "Optional: forward (default), none, or backward."
+        },
+        "/properties/extended_time": {
+          "title": "Extended Hours",
+          "description": "Optional boolean for US intraday pre/post-market data (default false)."
+        }
+      }
+    },
+    "order_book": {
+      "description": "Read-only query of real-time order book depth (bids and asks) for a single security.",
+      "parameters": {
+        "/properties/symbol": {
+          "title": "Symbol",
+          "description": "Required security symbol (e.g. US.AAPL, HK.00700)."
+        },
+        "/properties/num": {
+          "title": "Levels",
+          "description": "Optional number of bid/ask levels (1-10, default 10)."
+        }
+      }
+    },
+    "watchlist": {
+      "description": "Read-only query of watchlist groups and securities in the Futu account.",
+      "parameters": {
+        "/properties/group_name": {
+          "title": "Group Name",
+          "description": "Optional single watchlist group name. Omit to fetch all groups."
+        },
+        "/properties/group_type": {
+          "title": "Group Type",
+          "description": "Optional: ALL (default), CUSTOM, or SYSTEM."
+        }
+      }
+    },
+    "option_chain": {
+      "description": "Read-only query of option expiration dates and option chain contracts for an underlying security.",
+      "parameters": {
+        "/properties/symbol": {
+          "title": "Underlying Symbol",
+          "description": "Required underlying symbol (e.g. US.AAPL, US.TSLA, HK.00700)."
+        },
+        "/properties/begin_time": {
+          "title": "Expiry Start Date",
+          "description": "Optional YYYY-MM-DD start date."
+        },
+        "/properties/end_time": {
+          "title": "Expiry End Date",
+          "description": "Optional YYYY-MM-DD end date (max ~30 days span recommended)."
+        },
+        "/properties/option_type": {
+          "title": "Option Type",
+          "description": "Optional: ALL (default), CALL, or PUT."
+        },
+        "/properties/condition": {
+          "title": "Moneyness Filter",
+          "description": "Optional: ALL (default), ITM, or OTM."
+        },
+        "/properties/only_expiration_dates": {
+          "title": "Expiration Dates Only",
+          "description": "Optional boolean; when true, returns only available expiration dates."
+        }
+      }
+    },
+    "today_orders": {
+      "description": "Read-only query of today's orders with optional environment, market, symbol, or status filters.",
+      "parameters": {
+        "/properties/trd_env": { "title": "Trade Environment", "description": "Optional: SIMULATE or REAL." },
+        "/properties/trd_market": { "title": "Trade Market", "description": "Optional trading market." },
+        "/properties/acc_id": { "title": "Account ID", "description": "Optional trading account ID." },
+        "/properties/symbols": { "title": "Symbols Filter", "description": "Optional list of symbols." },
+        "/properties/status": { "title": "Order Statuses", "description": "Optional list of order statuses." },
+        "/properties/refresh_cache": { "title": "Refresh Cache", "description": "Optional boolean, default false." }
+      }
+    },
+    "history_orders": {
+      "description": "Read-only query of historical orders with optional symbol, status, and date range filters.",
+      "parameters": {
+        "/properties/trd_env": { "title": "Trade Environment", "description": "Optional: SIMULATE or REAL." },
+        "/properties/trd_market": { "title": "Trade Market", "description": "Optional trading market." },
+        "/properties/acc_id": { "title": "Account ID", "description": "Optional trading account ID." },
+        "/properties/symbols": { "title": "Symbols Filter", "description": "Optional list of symbols." },
+        "/properties/status": { "title": "Order Statuses", "description": "Optional list of order statuses." },
+        "/properties/begin_time": { "title": "Begin Time", "description": "Optional YYYY-MM-DD or YYYY-MM-DD HH:MM:SS." },
+        "/properties/end_time": { "title": "End Time", "description": "Optional YYYY-MM-DD or YYYY-MM-DD HH:MM:SS." }
+      }
+    },
+    "max_trd_qtys": {
+      "description": "Read-only estimation of maximum buyable/sellable quantity (cash, margin, short, cover) before placing an order.",
+      "parameters": {
+        "/properties/symbol": { "title": "Symbol", "description": "Required security symbol." },
+        "/properties/order_type": { "title": "Order Type", "description": "Required order type (NORMAL, MARKET, etc.)." },
+        "/properties/price": { "title": "Price", "description": "Required positive reference/limit price." },
+        "/properties/trd_env": { "title": "Trade Environment", "description": "Optional: SIMULATE or REAL." },
+        "/properties/trd_market": { "title": "Trade Market", "description": "Optional trading market." },
+        "/properties/acc_id": { "title": "Account ID", "description": "Optional trading account ID." },
+        "/properties/order_id": { "title": "Order ID", "description": "Optional existing order ID for modify estimation." },
+        "/properties/adjust_price": { "title": "Adjust Price", "description": "Optional boolean, default false." }
+      }
+    },
+    "place_order": {
+      "description": "[TRADING WRITE - 4-LAYER ISOLATED] Submit an order via local Futu OpenD. Defaults to SIMULATE; REAL requires explicit trd_env=\"REAL\", Allow Real Trading enabled in settings, and trade_password configured. Always restate all order terms and obtain explicit user confirmation before calling. Supports dry_run:true.",
+      "parameters": {
+        "/properties/symbol": { "title": "Symbol", "description": "Required security symbol (e.g. US.AAPL, HK.00700)." },
+        "/properties/side": { "title": "Side", "description": "Required: BUY, SELL, SELL_SHORT, or BUY_BACK." },
+        "/properties/order_type": { "title": "Order Type", "description": "Required: NORMAL, MARKET, ABSOLUTE_LIMIT, AUCTION, AUCTION_LIMIT, SPECIAL_LIMIT, STOP, STOP_LIMIT." },
+        "/properties/qty": { "title": "Quantity", "description": "Required positive quantity." },
+        "/properties/price": { "title": "Price", "description": "Required positive price for limit orders." },
+        "/properties/aux_price": { "title": "Trigger Price", "description": "Optional trigger price for STOP/STOP_LIMIT orders." },
+        "/properties/time_in_force": { "title": "Time in Force", "description": "Optional: DAY (default) or GTC." },
+        "/properties/fill_outside_rth": { "title": "Fill Outside RTH", "description": "Optional boolean for US extended hours (default false)." },
+        "/properties/trd_env": { "title": "Trade Environment", "description": "Optional, defaults to SIMULATE. Pass REAL only when live trading is explicitly enabled." },
+        "/properties/trd_market": { "title": "Trade Market", "description": "Optional trading market." },
+        "/properties/acc_id": { "title": "Account ID", "description": "Optional trading account ID." },
+        "/properties/remark": { "title": "Remark", "description": "Optional remark (max 64 characters)." },
+        "/properties/dry_run": { "title": "Dry Run", "description": "Optional boolean; validates permissions and returns order preview without sending to OpenD." }
+      }
+    },
+    "modify_order": {
+      "description": "[TRADING WRITE - 4-LAYER ISOLATED] Modify an open order's quantity, price, or trigger price. Defaults to SIMULATE; REAL requires explicit trd_env=\"REAL\", Allow Real Trading enabled, and trade_password configured.",
+      "parameters": {
+        "/properties/order_id": { "title": "Order ID", "description": "Required order ID to modify." },
+        "/properties/qty": { "title": "New Quantity", "description": "Required positive new quantity." },
+        "/properties/price": { "title": "New Price", "description": "Required positive new price." },
+        "/properties/aux_price": { "title": "New Trigger Price", "description": "Optional new trigger price." },
+        "/properties/trd_env": { "title": "Trade Environment", "description": "Optional, defaults to SIMULATE." },
+        "/properties/trd_market": { "title": "Trade Market", "description": "Optional trading market." },
+        "/properties/acc_id": { "title": "Account ID", "description": "Optional trading account ID." }
+      }
+    },
+    "cancel_order": {
+      "description": "[TRADING WRITE - 4-LAYER ISOLATED] Cancel an open order by order ID. Defaults to SIMULATE; REAL requires explicit trd_env=\"REAL\", Allow Real Trading enabled, and trade_password configured.",
+      "parameters": {
+        "/properties/order_id": { "title": "Order ID", "description": "Required order ID to cancel." },
+        "/properties/trd_env": { "title": "Trade Environment", "description": "Optional, defaults to SIMULATE." },
+        "/properties/trd_market": { "title": "Trade Market", "description": "Optional trading market." },
+        "/properties/acc_id": { "title": "Account ID", "description": "Optional trading account ID." }
+      }
+    }
+  },
+  "node": {
+    "secretBindings": {
+      "ws_key": {
+        "label": "OpenD WebSocket Key (Optional)",
+        "hint": "Optional: set only if your local/LAN Futu OpenD enforces websocket_key."
+      },
+      "trade_password": {
+        "label": "Live Trade Unlock Password (Optional, Write-Only)",
+        "hint": "Optional: injected ONLY into place_order, modify_order, and cancel_order for live unlockTrade; never injected into read-only methods."
+      }
+    }
+  }
+}
